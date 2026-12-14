@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+
+# Ảnh gốc tải bằng tool pixi (rất nặng) — chỉ đưa bản đã chép vào images/
+pixi/
+
+# Hệ điều hành / trình soạn thảo
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Bản build APK (nếu sau này làm)
+android/
+node_modules/

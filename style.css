@@ -1,0 +1,301 @@
+:root {
+  --imgw: min(920px, 96vw);
+  --bg: #0e0e11;
+  --panel: rgba(22, 22, 28, .92);
+  --border: #2a2a33;
+  --text: #ececf1;
+  --muted: #9a9aa7;
+  --accent: #b45cff;
+  --ph: #1b1b22;
+}
+body.light {
+  --bg: #f2f1ee;
+  --panel: rgba(255, 255, 255, .94);
+  --border: #ddd8d2;
+  --text: #1e1c1a;
+  --muted: #6f6a63;
+  --ph: #e6e2db;
+}
+* { box-sizing: border-box; }
+/* Không đặt scroll-behavior: smooth cho html: nó làm mọi lệnh scrollTo
+   của tính năng tự cuộn bị animate và giẫm lên nhau (trang đứng yên).
+   Nút "Lên đầu trang" tự truyền behavior: "smooth" khi cần. */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  transition: background .25s;
+}
+
+/* ---------- Thanh công cụ ---------- */
+#toolbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+.brand { font-weight: 700; font-size: 17px; letter-spacing: .2px; }
+.brand span { background: linear-gradient(90deg, var(--accent), #ff7ac6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.size-group { color: var(--muted); font-size: 13px; margin-left: auto; }
+.size-group input[type="range"] { width: 160px; accent-color: var(--accent); }
+
+.autoscroll-group { color: var(--muted); font-size: 13px; gap: 7px; }
+.autoscroll-group input[type="range"] { width: 110px; accent-color: var(--accent); }
+.autoscroll-group .speed-label { color: var(--muted); }
+.autoscroll-group #speedOptions,
+.autoscroll-group #burstOptions,
+.autoscroll-group #restOptions { display: inline-flex; align-items: center; gap: 6px; }
+.autoscroll-group #speedOptions[hidden],
+.autoscroll-group #burstOptions[hidden],
+.autoscroll-group #restOptions[hidden] { display: none; }
+.autoscroll-group #burstOptions input[type="range"],
+.autoscroll-group #restOptions input[type="range"] { width: 84px; }
+.btn.mini { padding: 4px 9px; font-size: 12.5px; border-radius: 6px; }
+.btn.mini.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mode-switch { display: inline-flex; gap: 4px; }
+.btn.play { border-color: var(--accent); }
+.btn.play.playing {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+body.auto-scrolling { overscroll-behavior-y: none; }
+/* Khi tự cuộn, ảnh phía trên load xong có thể làm trình duyệt tự nhảy vị trí
+   (scroll anchoring) — tắt để tốc độ cuộn không bị giật/lệch */
+body { overflow-anchor: none; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 13px; border-radius: 8px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text); font-size: 14px; cursor: pointer;
+  user-select: none; text-decoration: none;
+  transition: border-color .15s, background .15s;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { filter: brightness(1.12); }
+label.btn { margin: 0; }
+.toggle input { accent-color: var(--accent); margin: 0; }
+
+/* ---------- Thanh trượt kèm ô nhập số ---------- */
+/* Trên điện thoại kéo thanh trượt khó chính xác, nên mỗi thanh có thêm ô
+   nhập số: gõ đúng con số mình muốn (hoặc dùng nút ▲▼). Hai chiều đồng bộ. */
+.num-wrap {
+  display: inline-flex; align-items: center; gap: 3px;
+  color: var(--muted); font-size: 12.5px;
+}
+input.num {
+  width: 58px; padding: 3px 5px; text-align: right;
+  border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg); color: var(--text);
+  font-family: inherit; font-size: 13px;
+}
+input.num:focus { outline: none; border-color: var(--accent); }
+input.num.num-sm { width: 50px; }
+.unit { color: var(--muted); font-size: 12px; }
+
+#urlPanel {
+  padding: 12px 16px; background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px;
+}
+#urlPanel textarea {
+  width: 100%; resize: vertical; padding: 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font-family: Consolas, monospace; font-size: 13px;
+}
+.url-actions { display: flex; gap: 8px; }
+.url-hint {
+  margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.55;
+}
+.url-hint code {
+  background: var(--ph); padding: 1px 5px; border-radius: 4px; font-size: 12px;
+}
+#urlStatus {
+  margin: 0; font-size: 13px; line-height: 1.5;
+  color: var(--text); background: var(--ph);
+  border-left: 3px solid var(--accent); border-radius: 6px;
+  padding: 8px 10px;
+}
+#urlStatus[hidden] { display: none; }
+#urlStatus.error { border-left-color: #ff6b6b; color: #ffb3b3; }
+body.light #urlStatus.error { color: #a31515; }
+#urlAddBtn:disabled { opacity: .6; cursor: progress; }
+
+#stats {
+  padding: 8px 16px; color: var(--muted); font-size: 13px;
+  min-height: 18px;
+}
+
+/* ---------- Danh sách ảnh lớn trải dọc ---------- */
+#gallery {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 22px; padding: 6px 12px 40px;
+}
+#gallery figure {
+  margin: 0; width: var(--imgw); max-width: 100%;
+  border-radius: 10px; overflow: hidden; background: var(--ph);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .35);
+}
+#gallery img {
+  display: block; width: 100%; height: auto;
+  cursor: zoom-in; background: var(--ph);
+  /* animation nhẹ khi ảnh xuất hiện trong lúc cuộn */
+  animation: fadein .45s ease;
+}
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+#emptyState { text-align: center; padding: 70px 20px 30px; color: var(--muted); }
+#emptyState .empty-icon { font-size: 64px; }
+#emptyState h2 { color: var(--text); margin: 10px 0 6px; }
+#emptyState .hint { font-size: 13.5px; line-height: 1.6; }
+
+#sentinel { height: 1px; }
+#endMsg {
+  text-align: center; color: var(--muted); font-size: 18px;
+  padding: 26px 16px 70px; line-height: 1.7;
+}
+#endMsg #endHint { font-size: 13px; }
+
+#topBtn {
+  position: fixed; right: 18px; bottom: 18px; z-index: 50;
+  padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--panel); color: var(--text); cursor: pointer; font-size: 14px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.35);
+}
+#topBtn:hover { border-color: var(--accent); }
+
+/* ---------- Ẩn/hiện thanh công cụ (xem ảnh to hết màn hình) ---------- */
+/* Khi ẩn: thanh trên, dòng đếm ảnh, ô URL và nút "Đầu trang" đều biến mất,
+   chỉ còn một nút ☰ nhỏ ở góc để mở lại. */
+body.ui-hidden #toolbar,
+body.ui-hidden #stats,
+body.ui-hidden #urlPanel,
+body.ui-hidden #topBtn { display: none !important; }
+
+#showUiBtn {
+  position: fixed; top: 8px; right: 8px; z-index: 60;
+  width: 42px; height: 42px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--panel); color: var(--text);
+  font-size: 17px; line-height: 1; cursor: pointer;
+  opacity: .45; box-shadow: 0 4px 14px rgba(0,0,0,.35);
+  transition: opacity .2s, border-color .2s;
+}
+#showUiBtn:hover { opacity: 1; border-color: var(--accent); }
+#showUiBtn[hidden] { display: none; }
+
+#dropOverlay {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(10, 10, 14, .82);
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+/* Quan trọng: rule display:flex ở trên sẽ đè thuộc tính [hidden] mặc định,
+   nên phải ép tắt tường minh khi hidden (nếu không lớp phủ không bao giờ biến mất) */
+#dropOverlay[hidden],
+#urlPanel[hidden] { display: none !important; }
+.drop-box {
+  border: 3px dashed var(--accent); border-radius: 18px;
+  padding: 60px 90px; font-size: 24px; color: #fff; text-align: center;
+}
+
+/* ---------- Lightbox xem ảnh lớn toàn màn hình ---------- */
+#lightbox {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(5, 5, 8, .96);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+#lightbox[hidden] { display: none; }
+#lbImg {
+  max-width: 100vw; max-height: 100vh; object-fit: contain;
+  cursor: zoom-in; touch-action: none; user-select: none;
+  -webkit-user-drag: none;
+}
+#lbImg.zoomed { cursor: grab; }
+#lbImg.zoomed:active { cursor: grabbing; }
+.lb-bar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 3;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; color: #fff; font-size: 14px;
+  background: linear-gradient(rgba(0,0,0,.55), transparent);
+}
+.lb-bar button {
+  width: 36px; height: 36px; border-radius: 50%; margin-left: 6px;
+  border: 1px solid rgba(255,255,255,.35); background: rgba(20,20,26,.7);
+  color: #fff; font-size: 17px; cursor: pointer;
+}
+.lb-bar button:hover { border-color: var(--accent); }
+.lb-nav {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+  width: 52px; height: 72px; font-size: 34px; color: #fff;
+  background: rgba(20,20,26,.45); border: 1px solid rgba(255,255,255,.18);
+  cursor: pointer;
+}
+.lb-nav:hover { background: rgba(180, 92, 255, .35); }
+#lbPrev { left: 10px; border-radius: 10px; }
+#lbNext { right: 10px; border-radius: 10px; }
+.lb-hint {
+  position: absolute; bottom: 10px; left: 0; right: 0; z-index: 3;
+  text-align: center; color: rgba(255,255,255,.55); font-size: 12.5px;
+  pointer-events: none;
+}
+
+/* ---------- Điện thoại: thu gọn thanh công cụ, ảnh tràn viền ---------- */
+@media (max-width: 640px) {
+  /* Mỗi nhóm nút nằm trọn 1 hàng (thay vì xuống dòng lộn xộn) nên thanh
+     công cụ thấp đi nhiều; nhóm nào quá dài thì vuốt ngang được. */
+  #toolbar {
+    padding: 6px 10px;
+    gap: 6px; font-size: 13px;
+    align-content: flex-start;
+  }
+  /* Hàng đầu: tên + nút Ẩn (đặt tuyệt đối ở góc phải) */
+  .brand {
+    flex: 1 0 100%; margin-right: 54px;
+    height: 30px; display: flex; align-items: center;
+    font-size: 14px;
+  }
+  #hideUiBtn {
+    position: absolute; top: 4px; right: 8px;
+    height: 30px; padding: 0 10px; font-size: 12px;
+  }
+  .group {
+    flex: 1 0 100%; flex-wrap: nowrap;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .group::-webkit-scrollbar { display: none; }
+  .autoscroll-group { flex-wrap: wrap; overflow: visible; }
+  .autoscroll-group .speed-label { display: none; }
+
+  .btn { padding: 0 9px; height: 28px; font-size: 12.5px; gap: 4px; border-radius: 7px; }
+  .btn.mini { padding: 0 7px; height: 25px; font-size: 12px; }
+  .group { gap: 5px; }
+  .size-group { margin-left: 0; font-size: 12px; }
+  .size-group input[type="range"] { width: 92px; }
+  .autoscroll-group { font-size: 12px; gap: 5px; }
+  .autoscroll-group input[type="range"] { width: 70px; }
+  .autoscroll-group #burstOptions input[type="range"],
+  .autoscroll-group #restOptions input[type="range"] { width: 62px; }
+  input.num { width: 50px; height: 26px; padding: 0 4px; font-size: 12.5px; }
+  input.num.num-sm { width: 44px; }
+  #stats { font-size: 12px; padding: 6px 10px; }
+
+  /* Ảnh tràn hết bề ngang, sát nhau hơn để xem to nhất có thể */
+  #gallery { gap: 8px; padding: 0 0 24px; }
+  #gallery figure { border-radius: 0; box-shadow: none; }
+
+  /* Nút "Đầu trang" gọn lại, không che ảnh nhiều */
+  #topBtn { right: 10px; bottom: 12px; padding: 8px 12px; font-size: 12.5px; opacity: .75; }
+
+  #emptyState { padding: 40px 14px 20px; }
+  #emptyState .empty-icon { font-size: 48px; }
+
+  .lb-bar { padding: 8px 10px; font-size: 12.5px; }
+  .lb-bar button { width: 32px; height: 32px; font-size: 15px; }
+  .lb-nav { width: 38px; height: 54px; font-size: 24px; }
+  .lb-hint { display: none; }
+}

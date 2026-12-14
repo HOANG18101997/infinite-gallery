@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Infinite Gallery — lăn ảnh dài vô hạn</title>
+<meta name="theme-color" content="#0e0e11">
+<meta name="description" content="Xem ảnh dài kiểu vô hạn, tự cuộn, căn giữa từng ảnh.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+
+<div id="toolbar">
+  <div class="brand">Infinite <span>Gallery</span></div>
+
+  <div class="group import-group">
+    <label class="btn" for="fileInput" title="Chọn một hoặc nhiều ảnh trong máy">🖼 Chọn ảnh</label>
+    <input type="file" id="fileInput" accept="image/*" multiple hidden>
+    <label class="btn" for="folderInput" title="Chọn cả thư mục ảnh">📁 Chọn thư mục</label>
+    <input type="file" id="folderInput" webkitdirectory multiple hidden>
+    <button class="btn" id="urlToggleBtn" type="button" title="Dán URL ảnh hoặc link album PixiBB">🔗 Thêm bằng URL</button>
+    <button class="btn" id="shuffleBtn" type="button" title="Xáo trộn thứ tự ảnh">🔀 Xáo trộn</button>
+    <button class="btn" id="clearBtn" type="button" title="Xóa các ảnh đã import">🗑 Xóa hết</button>
+    <label class="btn toggle" title="Cuộn hết thì quay lại từ đầu">
+      <input type="checkbox" id="repeatToggle"> ♾️ Lặp lại
+    </label>
+    <button class="btn" id="themeBtn" type="button" title="Đổi nền sáng / tối">☀️</button>
+    <button class="btn" id="hideUiBtn" type="button" title="Ẩn thanh công cụ (phím H)">⛶ Ẩn</button>
+  </div>
+
+  <div class="group size-group" title="Kích thước hiển thị của ảnh">
+    <span>Ảnh rộng:</span>
+    <input type="range" id="sizeRange" min="420" max="1600" step="1" value="920">
+    <span class="num-wrap">
+      <input type="number" id="sizeNum" class="num" min="420" max="1600" step="1"
+        value="920" inputmode="numeric" aria-label="Bề rộng ảnh (px)">
+      <span class="unit">px</span>
+    </span>
+  </div>
+
+  <div class="group autoscroll-group" title="Tự động cuộn trang">
+    <button class="btn play" id="autoScrollBtn" type="button">▶ Tự cuộn</button>
+    <span class="mode-switch" role="group" aria-label="Kiểu cuộn">
+      <button class="btn mini active" id="modeSteady" type="button" title="Lăn liên tục đều">Đều</button>
+      <button class="btn mini" id="modeBurst" type="button" title="Lăn nhanh từng quãng rồi nghỉ">Nhảy</button>
+      <button class="btn mini" id="modeAlign" type="button" title="Mỗi bước đưa ảnh kế tiếp vào giữa khung">Căn ảnh</button>
+    </span>
+    <span id="speedOptions">
+      <label class="speed-label" for="speedRange">Tốc độ</label>
+      <input type="range" id="speedRange" min="10" max="800" step="1" value="90">
+      <span class="num-wrap">
+        <input type="number" id="speedNum" class="num" min="10" max="800" step="1"
+          value="90" inputmode="numeric" aria-label="Tốc độ cuộn (px/giây)">
+        <span class="unit">px/s</span>
+      </span>
+    </span>
+    <span id="burstOptions" hidden>
+      <label class="speed-label" for="burstRange">Quãng</label>
+      <input type="range" id="burstRange" min="100" max="2000" step="1" value="600">
+      <span class="num-wrap">
+        <input type="number" id="burstNum" class="num" min="100" max="2000" step="1"
+          value="600" inputmode="numeric" aria-label="Quãng lăn (px)">
+        <span class="unit">px</span>
+      </span>
+    </span>
+    <span id="restOptions" hidden>
+      <label class="speed-label" for="restRange">Nghỉ</label>
+      <input type="range" id="restRange" min="0" max="10" step="0.1" value="2">
+      <span class="num-wrap">
+        <input type="text" id="restNum" class="num num-sm" inputmode="decimal"
+          value="2" aria-label="Thời gian nghỉ (giây)">
+        <span class="unit">s</span>
+      </span>
+    </span>
+    <button class="btn" id="autoDirBtn" type="button" title="Đổi hướng cuộn">⬇ Xuống</button>
+  </div>
+</div>
+
+<div id="urlPanel" hidden>
+  <textarea id="urlText" rows="4" spellcheck="false"
+    placeholder="Dán link album PixiBB (vd: https://cosplay.pixibb.com/ten-album/) hoặc URL ảnh, mỗi dòng một cái..."></textarea>
+  <p class="url-hint" id="urlHint">Dán <b>link album PixiBB</b> là app tự lấy toàn bộ ảnh của album
+    (tất cả các trang) và hiện luôn — không cần tải về máy rồi import lại.
+    Cần mở trang bằng <code>server.py</code> (Cách 2 trong README).</p>
+  <p id="urlStatus" hidden></p>
+  <div class="url-actions">
+    <button class="btn primary" id="urlAddBtn" type="button">Thêm ảnh</button>
+    <button class="btn" id="urlCancelBtn" type="button">Đóng</button>
+  </div>
+</div>
+
+<div id="stats"></div>
+
+<main id="gallery"></main>
+
+<div id="emptyState">
+  <div class="empty-icon">🖼️</div>
+  <h2>Chưa có ảnh nào</h2>
+  <p class="hint">
+    Kéo &amp; thả ảnh (hoặc cả thư mục) vào đây,<br>
+    hoặc bấm <b>Chọn ảnh</b> / <b>Chọn thư mục</b>, hoặc <b>🔗 Thêm bằng URL</b>.<br>
+    Ảnh được lưu ngay trong trình duyệt — tải lại trang vẫn còn.
+  </p>
+</div>
+
+<div id="sentinel"></div>
+
+<div id="endMsg" hidden>
+  Đã hết ảnh 🎉<br>
+  <span id="endHint">Bật “Lặp lại” để lăn vòng mãi không dừng.</span>
+</div>
+
+<button id="topBtn" type="button" hidden>↑ Lên đầu trang</button>
+<button id="showUiBtn" type="button" hidden title="Hiện thanh công cụ (phím H)">☰</button>
+
+<div id="dropOverlay" hidden>
+  <div class="drop-box">Thả ảnh hoặc thư mục vào đây</div>
+</div>
+
+<div id="lightbox" hidden>
+  <div class="lb-bar">
+    <span id="lbCaption"></span>
+    <span>
+      <button id="lbZoomOut" type="button" title="Thu nhỏ">−</button>
+      <button id="lbZoomIn" type="button" title="Phóng to">+</button>
+      <button id="lbReset" type="button" title="Về cỡ gốc">⟲</button>
+      <button id="lbClose" type="button" title="Đóng (Esc)">✕</button>
+    </span>
+  </div>
+  <button class="lb-nav" id="lbPrev" type="button" title="Ảnh trước (←)">‹</button>
+  <img id="lbImg" alt="">
+  <button class="lb-nav" id="lbNext" type="button" title="Ảnh sau (→)">›</button>
+  <div class="lb-hint">Lăn chuột để zoom • Kéo để di chuyển • ←/→ chuyển ảnh • Esc đóng</div>
+</div>
+
+<script src="app.js?v=8"></script>
+</body>
+</html>
