@@ -299,3 +299,16 @@ body.ui-hidden #topBtn { display: none !important; }
   .lb-nav { width: 38px; height: 54px; font-size: 24px; }
   .lb-hint { display: none; }
 }
+
+/* ---------- PWA: chạy toàn màn hình trên điện thoại ---------- */
+/* Trình duyệt trong suốt (env = 0) nên giao diện không đổi; chỉ khi cài
+   vào màn hình chính / máy có tai thỏ thì chừa vùng an toàn để thanh công
+   cụ và nút không bị thanh trạng thái che. */
+#toolbar { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+#showUiBtn { top: calc(8px + env(safe-area-inset-top, 0px)); }
+#topBtn { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+
+@media (max-width: 640px) {
+  #toolbar { padding-top: calc(6px + env(safe-area-inset-top, 0px)); }
+  #topBtn { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+}
